@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0d0b" />
+    <meta name="description" content="Afterlight — a third-person 3D zombie survival game." />
+    <title>AFTERLIGHT // Survival Protocol</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="game"></div>
+
+    <div id="loading-screen" class="screen visible">
+      <div class="grain"></div>
+      <div class="loading-backdrop"></div>
+      <div class="brand-block">
+        <div class="eyebrow"><span></span> A CUSTOM WEBGL SURVIVAL EXPERIENCE</div>
+        <h1>AFTER<span>LIGHT</span></h1>
+        <p class="tagline">THE WORLD ENDED. YOUR STORY DIDN'T.</p>
+        <div class="load-track"><div id="load-bar"></div></div>
+        <div id="load-label">INITIALIZING AFTERLIGHT ENGINE</div>
+        <button id="start-btn" disabled>
+          <span>BEGIN SURVIVAL</span><small>CLICK TO ENTER THE QUARANTINE</small>
+        </button>
+        <div class="start-meta">
+          <span>◉ THIRD PERSON</span><span>◈ OPEN WORLD</span><span>⚠ PERMADEATH</span>
+        </div>
+      </div>
+      <div class="briefing">
+        <span class="briefing-no">01 / FIELD BRIEFING</span>
+        <p>Stay close to <strong>Maya</strong>. Gather what the old world left behind. The infected become feral after dark.</p>
+      </div>
+    </div>
+
+    <div id="hud" class="hidden">
+      <div class="vignette"></div>
+      <div class="damage-flash"></div>
+      <div class="hud-top">
+        <section class="mission-card glass">
+          <div class="micro"><span class="pulse-dot"></span> ACTIVE OBJECTIVE</div>
+          <div id="objective-title">FIRST THINGS FIRST</div>
+          <div id="objective-detail">Gather wood and stone</div>
+          <div class="objective-track"><div id="objective-progress"></div></div>
+        </section>
+        <section class="world-clock">
+          <div class="compass"><span>W</span><strong id="heading">N</strong><span>E</span></div>
+          <div><strong id="clock">17:10</strong><span id="day">DAY 01</span></div>
+          <small id="phase">GOLDEN HOUR · 01:49 UNTIL DARK</small>
+        </section>
+        <section class="companion-card glass">
+          <div class="portrait"><span>M</span><i id="companion-indicator"></i></div>
+          <div class="companion-info"><small>COMPANION</small><strong>MAYA</strong><div class="thin-track"><i id="maya-health"></i></div></div>
+          <div id="maya-distance">8m</div>
+        </section>
+      </div>
+
+      <div class="survival-panel glass">
+        <div class="survival-head"><span>VITALS</span><small id="condition">STABLE</small></div>
+        <div class="vital health"><div><i>+</i><span>HEALTH</span><b id="health-number">100</b></div><div class="bar"><i id="health-bar"></i></div></div>
+        <div class="vital hunger"><div><i>◆</i><span>HUNGER</span><b id="hunger-number">100</b></div><div class="bar"><i id="hunger-bar"></i></div></div>
+        <div class="vital thirst"><div><i>≈</i><span>THIRST</span><b id="thirst-number">100</b></div><div class="bar"><i id="thirst-bar"></i></div></div>
+        <div class="vital stamina"><div><i>»</i><span>STAMINA</span><b id="stamina-number">100</b></div><div class="bar"><i id="stamina-bar"></i></div></div>
+      </div>
+
+      <div class="minimap-wrap glass">
+        <canvas id="minimap" width="170" height="170"></canvas>
+        <span class="north">N</span>
+        <div class="map-label">SECTOR C-12 <small>ASHWOOD COUNTY</small></div>
+      </div>
+
+      <div id="threat-indicator"><span>⚠</span><div><b>INFECTED NEARBY</b><small id="threat-count">0 HOSTILES</small></div></div>
+      <div id="interaction-prompt"><kbd>E</kbd><div><strong>SEARCH</strong><span>Supply container</span></div></div>
+      <div id="crosshair"><i></i><i></i><i></i><i></i><span></span></div>
+      <div id="hitmarker">×</div>
+
+      <div class="bottom-hud">
+        <div class="controls-tip"><span><kbd>WASD</kbd> MOVE</span><span><kbd>SHIFT</kbd> SPRINT</span><span><kbd>C</kbd> CRAFT</span><span><kbd>E</kbd> USE</span></div>
+        <div id="hotbar">
+          <button class="slot selected" data-slot="axe"><kbd>1</kbd><div class="item-icon axe-icon">⌁</div><span>FIELD AXE</span><small id="axe-durability">100%</small></button>
+          <button class="slot" data-slot="rifle"><kbd>2</kbd><div class="item-icon rifle-icon">⌐</div><span>HUNTING RIFLE</span><small id="ammo-count">08 / 00</small></button>
+          <button class="slot" data-slot="food"><kbd>3</kbd><div class="item-icon">◒</div><span>COOKED FOOD</span><small id="food-count">× 0</small></button>
+          <button class="slot" data-slot="medkit"><kbd>4</kbd><div class="item-icon med-icon">+</div><span>BANDAGE</span><small id="medkit-count">× 1</small></button>
+        </div>
+        <div id="resource-strip">
+          <div><i class="wood"></i><span>WOOD</span><b id="wood-count">0</b></div>
+          <div><i class="stone"></i><span>STONE</span><b id="stone-count">0</b></div>
+          <div><i class="scrap"></i><span>SCRAP</span><b id="scrap-count">0</b></div>
+        </div>
+      </div>
+    </div>
+
+    <aside id="craft-panel">
+      <div class="craft-header"><div><small>FIELD MANUAL / 02</small><h2>CRAFTING</h2></div><button id="craft-close">×</button></div>
+      <p>Make what you need. Every strike and gunshot carries through the valley.</p>
+      <div id="recipe-list"></div>
+      <div class="craft-footer"><kbd>C</kbd> CLOSE <span>Resources are shared with Maya</span></div>
+    </aside>
+
+    <div id="pause-screen" class="modal-screen">
+      <div class="modal-card"><small>GAME PAUSED</small><h2>THE DEAD CAN WAIT.</h2><button id="resume-btn">RESUME</button><button id="restart-pause-btn" class="secondary">RESTART RUN</button><p>AFTERLIGHT ENGINE // BUILD 1.0.0</p></div>
+    </div>
+
+    <div id="end-screen" class="modal-screen">
+      <div class="grain"></div>
+      <div class="modal-card end"><small id="end-kicker">RUN ENDED</small><h2 id="end-title">THE LIGHT WENT OUT.</h2><p id="end-stats"></p><button id="restart-btn">TRY AGAIN</button></div>
+    </div>
+
+    <div id="story-caption"></div>
+    <div id="toast-stack"></div>
+    <div id="mobile-controls">
+      <div id="move-stick"><i></i></div>
+      <button id="mobile-action">HIT</button><button id="mobile-use">USE</button>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
